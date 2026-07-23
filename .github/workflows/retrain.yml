@@ -29,6 +29,7 @@ jobs:
         run: |
           mlflow run MLProject \
             --env-manager local \
+            --experiment-name sentiment_ci \
             -P data_dir=reviews_preprocessing \
             -P experiment_name=sentiment_ci
 

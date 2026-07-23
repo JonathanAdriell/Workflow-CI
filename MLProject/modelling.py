@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 
 import mlflow
@@ -48,20 +49,30 @@ def build_model() -> Pipeline:
 
 
 def train(data_dir: Path, experiment_name: str) -> None:
-    tracking_uri = Path(__file__).resolve().parent.parent / "mlruns"
-    tracking_uri.mkdir(parents=True, exist_ok=True)
-    mlflow.set_tracking_uri(tracking_uri.as_uri())
-    mlflow.set_experiment(experiment_name)
+    in_project_run = os.environ.get("MLFLOW_RUN_ID") is not None
+
+    if not in_project_run:
+        tracking_uri = Path(__file__).resolve().parent.parent / "mlruns"
+        tracking_uri.mkdir(parents=True, exist_ok=True)
+        mlflow.set_tracking_uri(tracking_uri.as_uri())
+        mlflow.set_experiment(experiment_name)
+
     mlflow.sklearn.autolog(log_models=True)
 
     x_train, y_train, x_test, y_test = load_data(data_dir)
     model = build_model()
 
-    with mlflow.start_run(run_name="ci_retrain"):
+    def fit_and_log() -> None:
         model.fit(x_train, y_train)
         y_pred = model.predict(x_test)
         mlflow.log_metric("ci_test_accuracy", accuracy_score(y_test, y_pred))
         mlflow.log_metric("ci_test_f1", f1_score(y_test, y_pred))
+
+    if not in_project_run and mlflow.active_run() is None:
+        with mlflow.start_run(run_name="ci_retrain"):
+            fit_and_log()
+    else:
+        fit_and_log()
 
 
 def main() -> None:
