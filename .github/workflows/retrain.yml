@@ -1,0 +1,38 @@
+name: Retrain Sentiment Model
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "MLProject/**"
+      - "reviews_preprocessing/**"
+      - ".github/workflows/retrain.yml"
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install mlflow==2.19.0 scikit-learn==1.5.2 pandas==2.3.3
+
+      - name: Run MLflow project
+        run: |
+          mlflow run MLProject \
+            -P data_dir=reviews_preprocessing \
+            -P experiment_name=sentiment_ci
+
+      - name: Upload MLflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlflow-artifacts
+          path: mlruns

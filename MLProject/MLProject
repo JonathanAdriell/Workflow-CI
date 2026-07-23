@@ -1,0 +1,17 @@
+name: sentiment_mlflow_ci
+
+conda_env: conda.yaml
+
+entry_points:
+  main:
+    parameters:
+      data_dir:
+        type: path
+        default: "../reviews_preprocessing"
+      experiment_name:
+        type: string
+        default: "sentiment_ci"
+    command: >
+      python modelling.py
+      --data-dir {data_dir}
+      --experiment-name {experiment_name}

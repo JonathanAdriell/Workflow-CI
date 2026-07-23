@@ -1,0 +1,13 @@
+name: sentiment_mlflow_ci
+
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - mlflow==2.19.0
+      - scikit-learn==1.5.2
+      - pandas==2.3.3
